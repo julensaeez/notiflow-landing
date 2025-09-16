@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Notiflow — Convierte el caos en foco</title>
+  <meta name="description" content="Notiflow centraliza, filtra y prioriza tus notificaciones (Slack, Teams, Gmail, WhatsApp…). Recupera foco y horas de productividad cada semana." />
+  <link rel="canonical" href="https://notiflowapp.vercel.app/">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#0f172a">
+
+  <!-- Favicon minimal (data URI) -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233b82f6'/%3E%3Cpath d='M22 14h20v10H22zM14 28h36v22H14z' fill='%230b1220'/%3E%3C/svg%3E">
+
+  <!-- Open Graph / Twitter -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Notiflow — Convierte el caos en foco">
+  <meta property="og:description" content="Centraliza y prioriza notificaciones. Menos ruido, más foco.">
+  <meta property="og:url" content="https://notiflowapp.vercel.app/">
+  <meta property="og:image" content="https://og-playground.vercel.app/api/og?title=Notiflow&desc=Convierte%20el%20caos%20en%20foco">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Notiflow — Convierte el caos en foco">
+  <meta name="twitter:description" content="Centraliza y prioriza notificaciones. Menos ruido, más foco.">
+
+  <!-- Tailwind (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme:{extend:{
+        colors:{ink:'#0b1220'},
+        boxShadow:{glass:'0 10px 40px rgba(0,0,0,.35)',soft:'0 4px 24px rgba(15,23,42,.35)'},
+        fontFamily:{display:['ui-sans-serif','system-ui','-apple-system','Segoe UI','Roboto','Inter','Arial','sans-serif']}
+      }}
+    }
+  </script>
+  <style>
+    .fade-up{opacity:0;transform:translateY(14px);animation:fu .6s ease forwards}
+    .fade-up.d2{animation-delay:.1s}.fade-up.d3{animation-delay:.2s}.fade-up.d4{animation-delay:.3s}
+    @keyframes fu{to{opacity:1;transform:translateY(0)}}
+    .glass{backdrop-filter: blur(14px); background: rgba(255,255,255,.06)}
+    .ringy{background: conic-gradient(from 180deg at 50% 50%, rgba(59,130,246,.18), rgba(34,211,238,.18), rgba(56,189,248,.18), rgba(59,130,246,.18))}
+    html,body,#root{height:100%}
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased selection:bg-blue-500/30 selection:text-white font-display">
+  <!-- FX de fondo -->
+  <div aria-hidden class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div class="absolute -top-1/3 left-1/2 -translate-x-1/2 h-[780px] w-[780px] rounded-full bg-blue-500/20 blur-3xl"></div>
+    <div class="absolute right-[-160px] top-1/4 h-[560px] w-[560px] rounded-full ringy blur-2xl"></div>
+    <svg class="absolute inset-0 h-full w-full opacity-[0.08]" xmlns="http://www.w3.org/2000/svg">
+      <defs><pattern id="gridN" width="32" height="32" patternUnits="userSpaceOnUse">
+        <path d="M 32 0 L 0 0 0 32" fill="none" stroke="white" stroke-width=".5"/></pattern></defs>
+      <rect width="100%" height="100%" fill="url(#gridN)"/></svg>
+  </div>
+
+  <!-- NAV -->
+  <header class="sticky top-0 z-50 border-b border-white/10 bg-slate-900/60 backdrop-blur-xl">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-3" aria-label="Notiflow inicio">
+        <div class="h-9 w-9 rounded-2xl bg-blue-500 grid place-items-center shadow-[0_0_0_3px_rgba(59,130,246,.25)]">
+          <svg class="w-5 h-5 text-slate-900" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a6 6 0 00-6 6v2.3c0 .7-.26 1.37-.72 1.9L3.7 14.9c-.86.96-.17 2.5 1.1 2.5H19.2c1.27 0 1.96-1.54 1.1-2.5l-1.58-1.7a2.7 2.7 0 01-.72-1.9V8a6 6 0 00-6-6zm0 20a3 3 0 01-3-3h6a3 3 0 01-3 3z"/></svg>
+        </div>
+        <span class="font-semibold text-xl tracking-tight">Notiflow</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-8 text-sm text-slate-300" aria-label="Navegación principal">
+        <a href="#problem" class="hover:text-blue-400">Problema</a>
+        <a href="#solution" class="hover:text-blue-400">Solución</a>
+        <a href="#how" class="hover:text-blue-400">Cómo funciona</a>
+        <a href="#integrations" class="hover:text-blue-400">Integraciones</a>
+        <a href="#pricing" class="hover:text-blue-400">Planes</a>
+        <a href="#faq" class="hover:text-blue-400">FAQ</a>
+      </nav>
+      <a href="#waitlist" class="inline-flex items-center gap-2 rounded-xl bg-blue-500 text-slate-900 px-4 py-2 text-sm shadow hover:bg-blue-400 transition">
+        Únete a la lista
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="relative overflow-hidden">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-16 pb-6 lg:py-24 grid lg:grid-cols-2 gap-12 items-center">
+      <div>
+        <h1 class="fade-up text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+          Convierte el <span class="bg-gradient-to-r from-blue-400 via-cyan-400 to-sky-300 bg-clip-text text-transparent">caos</span> de notificaciones en un <span class="bg-gradient-to-r from-blue-400 via-cyan-400 to-sky-300 bg-clip-text text-transparent">flujo claro</span>.
+        </h1>
+        <p class="fade-up d2 mt-5 text-lg text-slate-300 max-w-xl">
+          Notiflow centraliza, filtra y prioriza lo que importa de Slack, Teams, Gmail, WhatsApp y más. Recupera foco, reduce el estrés y gana horas de productividad cada semana.
+        </p>
+
+        <!-- Formulario principal (Formspree) -->
+        <form action="https://formspree.io/f/mvgbnekl" method="POST" class="fade-up d3 mt-8 flex w-full max-w-lg items-center gap-2">
+          <input type="hidden" name="_subject" value="Nuevo registro a la lista de espera (Hero)">
+          <input type="hidden" name="_redirect" value="https://notiflowapp.vercel.app/?ok=1">
+          <input type="text" name="_gotcha" class="hidden" tabindex="-1" autocomplete="off">
+          <div class="flex-1">
+            <div class="relative">
+              <svg class="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M22 6L12 13 2 6"/></svg>
+              <input name="email" type="email" autocomplete="email" required placeholder="Tu email" class="w-full pl-10 pr-4 py-3 rounded-xl border border-white/10 bg-white/5 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+            </div>
+          </div>
+          <button type="submit" class="rounded-xl bg-blue-500 text-slate-900 px-5 py-3 font-medium shadow hover:bg-blue-400 transition">Unirme</button>
+        </form>
+
+        <div class="fade-up d4 mt-4 flex items-center gap-3 text-sm text-slate-400">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Privacidad primero. Sin spam. Baja cuando quieras.</span>
+        </div>
+
+        <div class="mt-8 flex items-center gap-6 text-sm text-slate-300">
+          <div class="flex flex-col"><span class="text-2xl font-extrabold text-blue-300">120</span><span class="text-slate-400 text-xs">Notificaciones filtradas/día</span></div>
+          <div class="flex flex-col"><span class="text-2xl font-extrabold text-blue-300">15h</span><span class="text-slate-400 text-xs">Horas recuperadas/mes</span></div>
+          <div class="flex flex-col"><span class="text-2xl font-extrabold text-blue-300">+40%</span><span class="text-slate-400 text-xs">Foco ganado</span></div>
+        </div>
+
+        <div class="mt-8 flex items-center gap-4">
+          <a href="#integrations" class="inline-flex items-center gap-2 text-blue-300 hover:text-blue-200">
+            Ver integraciones
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Panel mock -->
+      <div class="relative fade-up" aria-hidden="true">
+        <div class="rounded-2xl border border-white/10 glass shadow-2xl p-4 sm:p-6">
+          <div class="flex items-center justify-between border-b border-white/10 pb-4">
+            <div class="flex items-center gap-2">
+              <div class="h-8 w-8 rounded-xl bg-blue-500 grid place-items-center">
+                <svg class="h-4 w-4 text-slate-900" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a6 6 0 00-6 6v2.3c0 .7-.26 1.37-.72 1.9L3.7 14.9c-.86.96-.17 2.5 1.1 2.5H19.2c1.27 0 1.96-1.54 1.1-2.5l-1.58-1.7a2.7 2.7 0 01-.72-1.9V8a6 6 0 00-6-6zm0 20a3 3 0 01-3-3h6a3 3 0 01-3 3z"/></svg>
+              </div>
+              <div>
+                <p class="font-semibold">Panel — Notiflow</p>
+                <p class="text-xs text-slate-400">Vista de notificaciones priorizadas</p>
+              </div>
+            </div>
+            <span class="text-xs px-2 py-1 rounded-full bg-blue-400/20 text-blue-200 border border-blue-300/30">Modo Enfoque</span>
+          </div>
+          <ul class="divide-y divide-white/10 mt-2">
+            <li class="py-3 flex items-start gap-3">
+              <div class="h-9 w-9 rounded-lg bg-white/10 grid place-items-center text-blue-300"><span class="text-sm">S</span></div>
+              <div class="flex-1">
+                <div class="flex items-center justify-between">
+                  <p class="font-medium">Mensaje de Dirección — Reunión movida a las 15:30</p>
+                  <span class="text-xs text-slate-400">ahora</span>
+                </div>
+                <div class="mt-1 flex items-center gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-red-400/20 text-red-200 border border-red-300/30">Alta</span>
+                  <span class="text-xs text-slate-400">Slack</span>
+                </div>
+              </div>
+              <button class="shrink-0 rounded-lg border border-white/10 glass px-2 py-1 text-xs">Ver</button>
+            </li>
+            <li class="py-3 flex items-start gap-3">
+              <div class="h-9 w-9 rounded-lg bg-white/10 grid place-items-center text-blue-300"><span class="text-sm">G</span></div>
+              <div class="flex-1">
+                <div class="flex items-center justify-between">
+                  <p class="font-medium">Factura #8423 aprobada</p>
+                  <span class="text-xs text-slate-400">hace 7 min</span>
+                </div>
+                <div class="mt-1 flex items-center gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30">Media</span>
+                  <span class="text-xs text-slate-400">Gmail</span>
+                </div>
+              </div>
+              <button class="shrink-0 rounded-lg border border-white/10 glass px-2 py-1 text-xs">Ver</button>
+            </li>
+            <li class="py-3 flex items-start gap-3">
+              <div class="h-9 w-9 rounded-lg bg-white/10 grid place-items-center text-blue-300"><span class="text-sm">T</span></div>
+              <div class="flex-1">
+                <div class="flex items-center justify-between">
+                  <p class="font-medium">Recordatorio: demo con cliente</p>
+                  <span class="text-xs text-slate-400">hace 25 min</span>
+                </div>
+                <div class="mt-1 flex items-center gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-red-400/20 text-red-200 border border-red-300/30">Alta</span>
+                  <span class="text-xs text-slate-400">Teams</span>
+                </div>
+              </div>
+              <button class="shrink-0 rounded-lg border border-white/10 glass px-2 py-1 text-xs">Ver</button>
+            </li>
+          </ul>
+        </div>
+        <div class="absolute -bottom-6 -right-6 hidden lg:block">
+          <div class="rounded-2xl border border-white/10 glass shadow-xl p-4 w-64">
+            <p class="text-sm font-semibold">Foco recuperado</p>
+            <p class="text-3xl font-extrabold mt-1 text-blue-300">+15h/mes</p>
+            <p class="text-xs text-slate-400 mt-1">Basado en IA de priorización de notificaciones.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section id="problem" class="py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+      <p class="text-blue-300/90 text-sm font-semibold tracking-widest uppercase">El dolor real</p>
+      <h2 class="text-3xl font-bold tracking-tight mt-2">Demasiadas notificaciones, cero foco</h2>
+      <p class="mt-2 text-slate-300 max-w-2xl mx-auto">El trabajador remoto recibe más de 100 interrupciones al día. 3h de productividad perdidas.</p>
+    </div>
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-6 mt-10">
+      <div class="rounded-2xl border border-white/10 glass p-6 shadow-sm">
+        <h3 class="font-semibold text-lg">Ruido constante</h3>
+        <p class="text-slate-300 mt-2 text-sm">Slack, Teams, Gmail, WhatsApp... cada app interrumpe tu concentración.</p>
+      </div>
+      <div class="rounded-2xl border border-white/10 glass p-6 shadow-sm">
+        <h3 class="font-semibold text-lg">Estrés y burnout</h3>
+        <p class="text-slate-300 mt-2 text-sm">El exceso de alertas dispara ansiedad y fatiga mental.</p>
+      </div>
+      <div class="rounded-2xl border border-white/10 glass p-6 shadow-sm">
+        <h3 class="font-semibold text-lg">Productividad perdida</h3>
+        <p class="text-slate-300 mt-2 text-sm">Cada interrupción son minutos que no vuelven. Multiplica por semanas.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOLUTION -->
+  <section id="solution" class="py-20 border-t border-white/10">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+      <p class="text-blue-300/90 text-sm font-semibold tracking-widest uppercase">La propuesta</p>
+      <h2 class="text-3xl font-bold tracking-tight mt-2">IA que centraliza y prioriza</h2>
+      <p class="mt-2 text-slate-300 max-w-2xl mx-auto">Notiflow ordena el caos en un único flujo. Filtra ruido, elimina duplicados y destaca lo importante.</p>
+    </div>
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-6 mt-10">
+      <div class="rounded-2xl border border-white/10 glass p-6 shadow-sm">
+        <div class="h-9 w-9 rounded-xl bg-blue-400/20 text-blue-200 grid place-items-center mb-2">◆</div>
+        <p class="font-medium">Centraliza tus apps</p>
+        <p class="text-slate-300 text-sm mt-1">Todas tus notificaciones en un panel.</p>
+      </div>
+      <div class="rounded-2xl border border-white/10 glass p-6 shadow-sm">
+        <div class="h-9 w-9 rounded-xl bg-blue-400/20 text-blue-200 grid place-items-center mb-2">✦</div>
+        <p class="font-medium">Filtrado inteligente</p>
+        <p class="text-slate-300 text-sm mt-1">Elimina ruido y duplicados automáticamente.</p>
+      </div>
+      <div class="rounded-2xl border border-white/10 glass p-6 shadow-sm">
+        <div class="h-9 w-9 rounded-xl bg-blue-400/20 text-blue-200 grid place-items-center mb-2">⚡</div>
+        <p class="font-medium">Prioriza lo urgente</p>
+        <p class="text-slate-300 text-sm mt-1">La IA detecta lo que no puede esperar.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section id="how" class="py-20 border-t border-white/10">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+      <p class="text-blue-300/90 text-sm font-semibold tracking-widest uppercase">En 3 pasos</p>
+      <h2 class="text-3xl font-bold tracking-tight mt-2">De caos a calma</h2>
+      <p class="mt-2 text-slate-300 max-w-2xl mx-auto">Conecta. Filtra. Recupérate.</p>
+    </div>
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-6 mt-10">
+      <div class="rounded-2xl border border-white/10 glass p-6">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500 text-slate-900 text-sm font-semibold">01</span>
+          <h3 class="font-semibold">Conecta tus apps</h3>
+        </div>
+        <p class="text-slate-300 mt-3 text-sm">Slack, Gmail, Teams, WhatsApp, Trello…</p>
+      </div>
+      <div class="rounded-2xl border border-white/10 glass p-6">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500 text-slate-900 text-sm font-semibold">02</span>
+          <h3 class="font-semibold">IA organiza y filtra</h3>
+        </div>
+        <p class="text-slate-300 mt-3 text-sm">Agrupamos, eliminamos duplicados y destacamos lo importante.</p>
+      </div>
+      <div class="rounded-2xl border border-white/10 glass p-6">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500 text-slate-900 text-sm font-semibold">03</span>
+          <h3 class="font-semibold">Activa Modo Enfoque</h3>
+        </div>
+        <p class="text-slate-300 mt-3 text-sm">Recibe solo lo urgente. El resto, a tu ritmo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTEGRATIONS -->
+  <section id="integrations" class="py-20 border-t border-white/10">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+      <p class="text-blue-300/90 text-sm font-semibold tracking-widest uppercase">Conecta y listo</p>
+      <h2 class="text-3xl font-bold tracking-tight mt-2">Integraciones iniciales</h2>
+      <p class="mt-2 text-slate-300 max-w-2xl mx-auto">Empezamos por tus herramientas clave.</p>
+    </div>
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
+      <div class="rounded-2xl border border-white/10 glass p-6 flex items-center justify-between"><p class="font-semibold">Slack</p><div class="h-8 w-8 rounded-full bg-blue-400/20"></div></div>
+      <div class="rounded-2xl border border-white/10 glass p-6 flex items-center justify-between"><p class="font-semibold">Gmail</p><div class="h-8 w-8 rounded-full bg-blue-400/20"></div></div>
+      <div class="rounded-2xl border border-white/10 glass p-6 flex items-center justify-between"><p class="font-semibold">Microsoft Teams</p><div class="h-8 w-8 rounded-full bg-blue-400/20"></div></div>
+      <div class="rounded-2xl border border-white/10 glass p-6 flex items-center justify-between"><p class="font-semibold">WhatsApp</p><div class="h-8 w-8 rounded-full bg-blue-400/20"></div></div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing" class="py-20 border-t border-white/10">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+      <p class="text-blue-300/90 text-sm font-semibold tracking-widest uppercase">Empieza gratis</p>
+      <h2 class="text-3xl font-bold tracking-tight mt-2">Planes</h2>
+      <p class="mt-2 text-slate-300 max-w-2xl mx-auto">Precios orientativos de lanzamiento.</p>
+    </div>
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-6 mt-10">
+      <div class="rounded-2xl border border-white/10 p-6 glass relative shadow-sm">
+        <h3 class="font-semibold text-lg">Free</h3>
+        <p class="mt-2 text-3xl font-extrabold text-blue-300">0€</p>
+        <ul class="mt-4 space-y-2 text-sm text-slate-300">
+          <li>Hasta 2 integraciones</li><li>Panel básico</li><li>Resumen semanal</li>
+        </ul>
+        <button class="mt-6 w-full rounded-xl px-4 py-2 border border-white/10 bg-white/5 hover:bg-white/10">Próximamente</button>
+      </div>
+      <div class="rounded-2xl border border-white/10 p-6 glass relative ring-2 ring-blue-500 shadow-lg">
+        <span class="absolute -top-3 right-4 text-xs bg-blue-500 text-slate-900 px-2 py-0.5 rounded-full shadow">Popular</span>
+        <h3 class="font-semibold text-lg">Pro</h3>
+        <p class="mt-2 text-3xl font-extrabold text-blue-300">10€ / mes</p>
+        <ul class="mt-4 space-y-2 text-sm text-slate-300">
+          <li>Integraciones ilimitadas</li><li>Prioridad con IA</li><li>Modo Enfoque avanzado</li><li>Widgets y analítica</li>
+        </ul>
+        <button class="mt-6 w-full rounded-xl px-4 py-2 bg-blue-500 text-slate-900 hover:bg-blue-400">Próximamente</button>
+      </div>
+      <div class="rounded-2xl border border-white/10 p-6 glass relative shadow-sm">
+        <h3 class="font-semibold text-lg">Business</h3>
+        <p class="mt-2 text-3xl font-extrabold text-blue-300">12€ / usuario / mes</p>
+        <ul class="mt-4 space-y-2 text-sm text-slate-300">
+          <li>Panel para equipos</li><li>Reportes de productividad</li><li>SSO Google/Microsoft</li><li>Soporte prioritario</li>
+        </ul>
+        <button class="mt-6 w-full rounded-xl px-4 py-2 border border-white/10 bg-white/5 hover:bg-white/10">Próximamente</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="py-20 border-t border-white/10">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+      <p class="text-blue-300/90 text-sm font-semibold tracking-widest uppercase">Dudas frecuentes</p>
+      <h2 class="text-3xl font-bold tracking-tight mt-2">FAQ</h2>
+      <p class="mt-2 text-slate-300 max-w-2xl mx-auto">Lo esencial antes de empezar.</p>
+    </div>
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 mt-10 space-y-4">
+      <details class="rounded-2xl border border-white/10 glass p-5">
+        <summary class="cursor-pointer font-medium">¿Necesito dar acceso completo a mis cuentas?</summary>
+        <p class="mt-3 text-slate-300 text-sm">Solo a los permisos mínimos para leer notificaciones. Nunca pedimos contraseñas y puedes revocar el acceso en cualquier momento.</p>
+      </details>
+      <details class="rounded-2xl border border-white/10 glass p-5">
+        <summary class="cursor-pointer font-medium">¿Funciona con mi equipo?</summary>
+        <p class="mt-3 text-slate-300 text-sm">Sí. El plan Business permite crear espacios de equipo, reglas compartidas y reportes.</p>
+      </details>
+      <details class="rounded-2xl border border-white/10 glass p-5">
+        <summary class="cursor-pointer font-medium">¿Qué pasa con mis datos?</summary>
+        <p class="mt-3 text-slate-300 text-sm">Privacidad por diseño: cifrado en tránsito y reposo, y almacenamiento mínimo. No vendemos tus datos.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- STICKY CTA (Formspree) -->
+  <div class="fixed left-1/2 -translate-x-1/2 bottom-6 z-50">
+    <div class="rounded-2xl border border-white/10 glass shadow-2xl px-4 py-3 flex items-center gap-3">
+      <span class="hidden sm:inline text-sm text-slate-200">Únete a la lista de espera</span>
+      <form action="https://formspree.io/f/mvgbnekl" method="POST" class="flex items-center gap-2">
+        <input type="hidden" name="_subject" value="Nuevo registro a la lista de espera (Sticky)">
+        <input type="hidden" name="_redirect" value="https://notiflowapp.vercel.app/?ok=1">
+        <input type="text" name="_gotcha" class="hidden" tabindex="-1" autocomplete="off">
+        <input name="email" type="email" required placeholder="Tu email" class="w-48 sm:w-64 px-3 py-2 rounded-lg border border-white/10 bg-white/5 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+        <button class="inline-flex items-center gap-2 rounded-lg bg-blue-500 text-slate-900 px-4 py-2 text-sm shadow hover:bg-blue-400 transition">
+          Unirme
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="py-12 border-t border-white/10">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-8 items-start">
+      <div>
+        <div class="flex items-center gap-2">
+          <div class="h-8 w-8 rounded-xl bg-blue-500 grid place-items-center">
+            <svg class="h-4 w-4 text-slate-900" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a6 6 0 00-6 6v2.3c0 .7-.26 1.37-.72 1.9L3.7 14.9c-.86.96-.17 2.5 1.1 2.5H19.2c1.27 0 1.96-1.54 1.1-2.5l-1.58-1.7a2.7 2.7 0 01-.72-1.9V8a6 6 0 00-6-6zm0 20a3 3 0 01-3-3h6a3 3 0 01-3 3z"/></svg>
+          </div>
+          <span class="font-semibold">Notiflow</span>
+        </div>
+        <p class="mt-3 text-sm text-slate-300 max-w-sm">La plataforma que convierte el caos de notificaciones en un flujo claro. Recupera tu tiempo y tu foco.</p>
+      </div>
+      <div class="text-sm">
+        <p class="font-semibold mb-2">Producto</p>
+        <ul class="space-y-1 text-slate-300">
+          <li><a class="hover:text-blue-300" href="#problem">Problema</a></li>
+          <li><a class="hover:text-blue-300" href="#solution">Solución</a></li>
+          <li><a class="hover:text-blue-300" href="#how">Cómo funciona</a></li>
+          <li><a class="hover:text-blue-300" href="#integrations">Integraciones</a></li>
+          <li><a class="hover:text-blue-300" href="#pricing">Planes</a></li>
+          <li><a class="hover:text-blue-300" href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="text-sm">
+        <p class="font-semibold mb-2">Contacto</p>
+        <ul class="space-y-2 text-slate-300">
+          <li class="flex items-center gap-2"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M22 6L12 13 2 6"/></svg> <a class="hover:text-blue-300" href="#waitlist">Únete a la lista</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="mt-8 text-center text-xs text-slate-400">© <span id="y"></span> Notiflow. Todos los derechos reservados.</div>
+  </footer>
+
+  <script>
+    document.getElementById('y').innerText = new Date().getFullYear();
+    // Mostrar toast de éxito si _redirect volvió con ?ok=1
+    if (new URLSearchParams(location.search).get('ok') === '1') {
+      const n = document.createElement('div');
+      n.textContent = '¡Gracias! Te hemos apuntado a la lista de espera.';
+      n.className = 'fixed left-1/2 -translate-x-1/2 bottom-6 z-[60] px-4 py-2 rounded-xl bg-green-500 text-slate-900 shadow';
+      document.body.appendChild(n);
+      setTimeout(()=>n.remove(), 5000);
+      // Limpia la query para no mostrarlo de nuevo si recarga
+      history.replaceState({}, '', location.pathname);
+    }
+  </script>
+</body>
+</html>
